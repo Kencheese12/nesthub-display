@@ -149,7 +149,14 @@ svg { fill: currentColor; }
   align-items: center;
   gap: calc(var(--u) * 3);
 }
-.info { min-width: 0; }
+.info {
+  min-width: 0;
+  height: calc(var(--u) * 24);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--u) * 2.5);
+}
 .title {
   font-size: calc(var(--u) * 3.3);
   font-weight: 500;
@@ -173,7 +180,9 @@ svg { fill: currentColor; }
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 1.6);
-  margin-top: calc(var(--u) * 2.2);
+  height: calc(var(--u) * 2.1);
+  margin-top: auto;
+  margin-bottom: 2px;
 }
 .progress {
   position: relative;
@@ -206,13 +215,14 @@ svg { fill: currentColor; }
 .progress.dragging .progress-thumb { height: calc(var(--u) * 3.2); }
 .time {
   font-size: calc(var(--u) * 2.1);
+  line-height: 1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .art-wrap {
-  width: calc(var(--u) * 20);
-  height: calc(var(--u) * 20);
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 24);
   max-height: 100%;
   aspect-ratio: 1;
 }
