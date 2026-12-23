@@ -475,4 +475,8 @@ async function start() {
   poll();
 }
 
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
 start();
