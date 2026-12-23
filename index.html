@@ -60,26 +60,40 @@
               <div class="progress-fill" id="progressFill"></div>
               <div class="progress-thumb" id="progressThumb"></div>
             </div>
-            <div class="time"><span id="timeCur">0:00</span> / <span id="timeDur">0:00</span></div>
+            <div class="time"><span id="timeCur">0:00</span><span class="time-sep"> / </span><span id="timeDur">0:00</span><span id="timeRem">-0:00</span></div>
           </div>
         </div>
         <div class="art-wrap">
           <img class="art" id="art" alt="" crossorigin="anonymous">
+          <button class="art-queue" id="btnArtQueue" title="キュー"><svg><use href="#i-queue"/></svg></button>
         </div>
       </section>
 
       <section class="controls">
-        <button class="play-pill" id="btnPlay" title="再生 / 一時停止">
-          <svg><use id="playIcon" href="#i-play"/></svg>
-        </button>
-        <button class="icon-btn" id="btnPrev" title="前の曲"><svg><use href="#i-prev"/></svg></button>
-        <button class="icon-btn" id="btnNext" title="次の曲"><svg><use href="#i-next"/></svg></button>
+        <div class="controls-main">
+          <button class="play-pill" id="btnPlay" title="再生 / 一時停止">
+            <svg><use id="playIcon" href="#i-play"/></svg>
+          </button>
+          <button class="icon-btn" id="btnPrev" title="前の曲"><svg><use href="#i-prev"/></svg></button>
+          <button class="icon-btn" id="btnNext" title="次の曲"><svg><use href="#i-next"/></svg></button>
+        </div>
         <div class="spacer"></div>
-        <button class="icon-btn" id="btnShuffle" title="シャッフル"><svg><use href="#i-shuffle"/></svg></button>
-        <button class="icon-btn" id="btnSave" title="お気に入りに追加"><svg><use id="saveIcon" href="#i-add"/></svg></button>
-        <button class="icon-btn" id="btnVolume" title="音量"><svg><use href="#i-volume"/></svg></button>
-        <button class="icon-btn" id="btnRepeat" title="リピート"><svg><use id="repeatIcon" href="#i-repeat"/></svg></button>
+        <div class="controls-sub">
+          <button class="icon-btn" id="btnShuffle" title="シャッフル"><svg><use href="#i-shuffle"/></svg></button>
+          <button class="icon-btn" id="btnSave" title="お気に入りに追加"><svg><use id="saveIcon" href="#i-add"/></svg></button>
+          <button class="icon-btn portrait-only" id="btnDevicesP" title="再生デバイス"><svg><use href="#i-devices"/></svg></button>
+          <button class="icon-btn" id="btnVolume" title="音量"><svg><use href="#i-volume"/></svg></button>
+          <button class="icon-btn" id="btnRepeat" title="リピート"><svg><use id="repeatIcon" href="#i-repeat"/></svg></button>
+        </div>
       </section>
+
+      <div class="portrait-foot portrait-only">
+        <button class="icon-btn small" id="btnVolumeP" title="音量"><svg><use href="#i-volume"/></svg></button>
+        <button class="portrait-brand" id="btnBrandP" title="再生デバイス">
+          <span class="portrait-brand-label">SPOTIFY</span>
+        </button>
+        <button class="icon-btn small" id="btnSettingsP" title="設定"><svg><use href="#i-tune"/></svg></button>
+      </div>
 
       <!-- 何も再生していないとき -->
       <div class="idle" id="idle" hidden>

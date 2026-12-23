@@ -440,3 +440,200 @@ input[type=range]::-moz-range-thumb {
   max-width: 90vw;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 横画面では構造ラッパーを透過し、縦画面専用要素を隠す */
+.controls-main, .controls-sub { display: contents; }
+.portrait-only, .art-queue, #timeRem { display: none; }
+.art-wrap { position: relative; }
+
+/* =========================================================
+   縦画面・モバイル表示
+   ========================================================= */
+@media (orientation: portrait), (max-width: 600px) {
+  :root {
+    --u: clamp(6.5px, min(1.9vw, 1.05vh), 11px);
+    --radius: 0px;
+  }
+
+  .screen { padding: 0; }
+  .bottombar { display: none; }
+
+  .card {
+    border-radius: 0;
+    padding: max(env(safe-area-inset-top), 24px) 24px max(env(safe-area-inset-bottom), 14px);
+    align-items: center;
+    background: linear-gradient(180deg, var(--card-a) 0%, var(--card-b) 100%);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--card-a) 70%, #000) 0%,
+      color-mix(in srgb, var(--card-b) 88%, #000) 100%
+    );
+  }
+  .card-bg {
+    opacity: .26;
+    filter: blur(90px) saturate(1.3);
+  }
+  .card-header { display: none; }
+
+  .main, .info, .controls { display: contents; }
+  .controls > .spacer { display: none; }
+
+  /* 1. ジャケット写真 */
+  .art-wrap {
+    order: 1;
+    width: min(88vw, 43vh);
+    height: min(88vw, 43vh);
+    max-height: none;
+    margin-top: auto;
+  }
+  .art {
+    border-radius: 14px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, .45);
+    border: 1px solid rgba(255, 255, 255, .12);
+  }
+  .art-queue {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .42);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, .92);
+  }
+  .art-queue svg { width: 20px; height: 20px; }
+  .art-queue:active { transform: scale(.94); }
+
+  /* 2-3. 曲名・アーティスト */
+  .title {
+    order: 2;
+    width: min(88vw, 43vh);
+    margin-top: clamp(20px, 3.2vh, 32px);
+    text-align: center;
+    font-size: clamp(20px, 5.4vw, 28px);
+    line-height: 1.3;
+  }
+  .artist {
+    order: 3;
+    width: min(88vw, 43vh);
+    margin-top: 6px;
+    text-align: center;
+    font-size: clamp(14px, 3.8vw, 18px);
+    color: rgba(255, 255, 255, .62);
+  }
+
+  /* 4. メイン操作（前へ・再生/一時停止・次へ） */
+  .controls-main {
+    order: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(28px, 9vw, 56px);
+    margin-top: clamp(22px, 3.6vh, 38px);
+  }
+  #btnPrev { order: 1; width: 56px; height: 56px; color: rgba(255, 255, 255, .88); }
+  #btnPrev svg, #btnNext svg { width: 42px; height: 42px; }
+  #btnPlay {
+    order: 2;
+    width: 72px;
+    height: 72px;
+    margin-right: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, .94);
+  }
+  #btnPlay svg { width: 56px; height: 56px; }
+  #btnNext { order: 3; width: 56px; height: 56px; color: rgba(255, 255, 255, .88); }
+
+  /* 5. シークバー + 経過/残り時間 */
+  .progress-row {
+    order: 5;
+    flex-direction: column;
+    align-items: stretch;
+    width: min(88vw, 43vh);
+    height: auto;
+    gap: 6px;
+    margin-top: clamp(20px, 3.2vh, 34px);
+    margin-bottom: 0;
+  }
+  .progress {
+    flex: none;
+    width: 100%;
+    height: 28px;
+  }
+  .progress-track, .progress-fill {
+    height: 6px;
+    border-radius: 99px;
+  }
+  .progress-track { background: rgba(255, 255, 255, .22); }
+  .progress-fill { background: rgba(255, 255, 255, .92); }
+  .progress-thumb {
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    transition: opacity .15s, width .15s, height .15s;
+  }
+  .progress.dragging .progress-thumb {
+    opacity: 1;
+    width: 14px;
+    height: 14px;
+  }
+  .time {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 13px;
+    color: rgba(255, 255, 255, .7);
+  }
+  .time-sep, #timeDur { display: none; }
+  #timeRem { display: inline; }
+
+  /* 6. サブ操作（シャッフル・お気に入り・デバイス・リピート） */
+  .controls-sub {
+    order: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 6vw, 36px);
+    margin-top: clamp(14px, 2.4vh, 26px);
+  }
+  .controls-sub #btnVolume { display: none; }
+  .controls-sub .portrait-only { display: inline-grid; }
+  .controls-sub .icon-btn {
+    width: 44px;
+    height: 44px;
+    color: rgba(255, 255, 255, .78);
+  }
+  .controls-sub .icon-btn svg { width: 26px; height: 26px; }
+
+  /* 7. フッター（音量・SPOTIFY・設定） */
+  .portrait-foot {
+    order: 7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: min(88vw, 43vh);
+    margin-top: auto;
+    padding-top: 12px;
+    color: rgba(255, 255, 255, .55);
+  }
+  .portrait-foot .icon-btn.small { width: 40px; height: 40px; }
+  .portrait-foot .icon-btn.small svg { width: 22px; height: 22px; }
+  .portrait-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .16em;
+    color: rgba(255, 255, 255, .55);
+  }
+  .portrait-brand:active { color: #fff; }
+
+  .toast { bottom: 64px; }
+}
+

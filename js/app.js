@@ -16,10 +16,13 @@ const el = {
   deviceName: $('deviceName'), title: $('title'), artist: $('artist'),
   art: $('art'), progress: $('progress'), progressFill: $('progressFill'),
   progressThumb: $('progressThumb'), timeCur: $('timeCur'), timeDur: $('timeDur'),
+  timeRem: $('timeRem'),
   playIcon: $('playIcon'), saveIcon: $('saveIcon'), repeatIcon: $('repeatIcon'),
   btnPlay: $('btnPlay'), btnPrev: $('btnPrev'), btnNext: $('btnNext'),
   btnShuffle: $('btnShuffle'), btnSave: $('btnSave'), btnVolume: $('btnVolume'),
   btnRepeat: $('btnRepeat'), btnDevices: $('btnDevices'), btnQueue: $('btnQueue'),
+  btnArtQueue: $('btnArtQueue'), btnDevicesP: $('btnDevicesP'),
+  btnVolumeP: $('btnVolumeP'), btnBrandP: $('btnBrandP'), btnSettingsP: $('btnSettingsP'),
   btnIdleDevices: $('btnIdleDevices'), btnSettings: $('btnSettings'),
   btnFullscreen: $('btnFullscreen'), idle: $('idle'),
   sheet: $('sheet'), sheetTitle: $('sheetTitle'), sheetBody: $('sheetBody'),
@@ -99,7 +102,9 @@ function render() {
   el.btnRepeat.classList.toggle('active', pb.repeat_state !== 'off');
   el.repeatIcon.setAttribute('href', pb.repeat_state === 'track' ? '#i-repeat-one' : '#i-repeat');
   el.deviceName.textContent = pb.device?.name || 'デバイス';
-  el.btnVolume.disabled = pb.device && pb.device.supports_volume === false;
+  const noVol = !!(pb.device && pb.device.supports_volume === false);
+  el.btnVolume.disabled = noVol;
+  el.btnVolumeP.disabled = noVol;
   el.timeDur.textContent = fmt(item.duration_ms);
 
   // 曲が変わったとき
@@ -162,6 +167,7 @@ function tick() {
   el.progressFill.style.width = pct;
   el.progressThumb.style.left = pct;
   el.timeCur.textContent = fmt(ratio * dur);
+  el.timeRem.textContent = '-' + fmt(Math.max(0, dur - ratio * dur));
   requestAnimationFrame(tick);
 }
 
@@ -302,13 +308,17 @@ function trackRow(t, current = false) {
 }
 
 // キュー
-el.btnQueue.onclick = () => openSheet('キュー', async (body) => {
-  const q = await sp.queue();
-  let html = '';
-  if (q?.currently_playing) html += `<div class="section-label">再生中</div>${trackRow(q.currently_playing, true)}`;
-  if (q?.queue?.length) html += `<div class="section-label">次に再生</div>${q.queue.slice(0, 30).map((t) => trackRow(t)).join('')}`;
-  body.innerHTML = html || '<p class="empty-msg">キューは空です</p>';
-});
+function openQueue() {
+  openSheet('キュー', async (body) => {
+    const q = await sp.queue();
+    let html = '';
+    if (q?.currently_playing) html += `<div class="section-label">再生中</div>${trackRow(q.currently_playing, true)}`;
+    if (q?.queue?.length) html += `<div class="section-label">次に再生</div>${q.queue.slice(0, 30).map((t) => trackRow(t)).join('')}`;
+    body.innerHTML = html || '<p class="empty-msg">キューは空です</p>';
+  });
+}
+el.btnQueue.onclick = openQueue;
+el.btnArtQueue.onclick = openQueue;
 
 // デバイス
 const deviceIcon = { Computer: 'i-devices', Smartphone: 'i-devices', Speaker: 'i-volume' };
@@ -337,52 +347,62 @@ function openDevices() {
   });
 }
 el.btnDevices.onclick = openDevices;
+el.btnDevicesP.onclick = openDevices;
+el.btnBrandP.onclick = openDevices;
 el.btnIdleDevices.onclick = openDevices;
 
 // 音量
-el.btnVolume.onclick = () => openSheet('音量', (body) => {
-  const v = state.pb?.device?.volume_percent ?? 50;
-  body.innerHTML = `
-    <div class="volume-box">
-      <svg><use href="#i-volume"/></svg>
-      <input type="range" min="0" max="100" step="1" value="${v}" id="volRange">
-      <output id="volOut">${v}</output>
-    </div>
-    <p class="empty-msg" style="padding-top:0">${esc(state.pb?.device?.name || '')}</p>`;
-  const range = body.querySelector('#volRange');
-  const out = body.querySelector('#volOut');
-  let timer;
-  range.oninput = () => {
-    out.textContent = range.value;
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (state.pb?.device) state.pb.device.volume_percent = +range.value;
-      sp.volume(+range.value).catch(handleError);
-    }, 250); // 連打しないよう少し待つ
-  };
-});
+function openVolume() {
+  openSheet('音量', (body) => {
+    const v = state.pb?.device?.volume_percent ?? 50;
+    body.innerHTML = `
+      <div class="volume-box">
+        <svg><use href="#i-volume"/></svg>
+        <input type="range" min="0" max="100" step="1" value="${v}" id="volRange">
+        <output id="volOut">${v}</output>
+      </div>
+      <p class="empty-msg" style="padding-top:0">${esc(state.pb?.device?.name || '')}</p>`;
+    const range = body.querySelector('#volRange');
+    const out = body.querySelector('#volOut');
+    let timer;
+    range.oninput = () => {
+      out.textContent = range.value;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (state.pb?.device) state.pb.device.volume_percent = +range.value;
+        sp.volume(+range.value).catch(handleError);
+      }, 250); // 連打しないよう少し待つ
+    };
+  });
+}
+el.btnVolume.onclick = openVolume;
+el.btnVolumeP.onclick = openVolume;
 
 // 設定
-el.btnSettings.onclick = () => openSheet('設定', (body) => {
-  body.innerHTML = `
-    <div class="settings">
-      <div>Redirect URI：<code>${esc(auth.getRedirectUri())}</code></div>
-      <div>Client ID：<code>${esc(clientId() || '未設定')}</code></div>
-      ${isDemo ? '<div>デモモードで表示中</div>' : ''}
-      <div class="row">
-        <button class="btn" id="setReload">再読み込み</button>
-        ${CONFIG.clientId ? '' : '<button class="btn" id="setClient">Client ID を変更</button>'}
-        ${isDemo ? '<button class="btn" id="setExitDemo">デモを終了</button>' : '<button class="btn danger" id="setLogout">ログアウト</button>'}
-      </div>
-    </div>`;
-  body.querySelector('#setReload').onclick = () => location.reload();
-  const c = body.querySelector('#setClient');
-  if (c) c.onclick = () => { localStorage.removeItem('sp_client_id'); auth.logout(); location.reload(); };
-  const lo = body.querySelector('#setLogout');
-  if (lo) lo.onclick = () => { auth.logout(); location.reload(); };
-  const ex = body.querySelector('#setExitDemo');
-  if (ex) ex.onclick = () => { location.href = auth.getRedirectUri(); };
-});
+function openSettings() {
+  openSheet('設定', (body) => {
+    body.innerHTML = `
+      <div class="settings">
+        <div>Redirect URI：<code>${esc(auth.getRedirectUri())}</code></div>
+        <div>Client ID：<code>${esc(clientId() || '未設定')}</code></div>
+        ${isDemo ? '<div>デモモードで表示中</div>' : ''}
+        <div class="row">
+          <button class="btn" id="setReload">再読み込み</button>
+          ${CONFIG.clientId ? '' : '<button class="btn" id="setClient">Client ID を変更</button>'}
+          ${isDemo ? '<button class="btn" id="setExitDemo">デモを終了</button>' : '<button class="btn danger" id="setLogout">ログアウト</button>'}
+        </div>
+      </div>`;
+    body.querySelector('#setReload').onclick = () => location.reload();
+    const c = body.querySelector('#setClient');
+    if (c) c.onclick = () => { localStorage.removeItem('sp_client_id'); auth.logout(); location.reload(); };
+    const lo = body.querySelector('#setLogout');
+    if (lo) lo.onclick = () => { auth.logout(); location.reload(); };
+    const ex = body.querySelector('#setExitDemo');
+    if (ex) ex.onclick = () => { location.href = auth.getRedirectUri(); };
+  });
+}
+el.btnSettings.onclick = openSettings;
+el.btnSettingsP.onclick = openSettings;
 
 // 全画面
 el.btnFullscreen.onclick = () => {
